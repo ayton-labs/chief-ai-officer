@@ -67,21 +67,31 @@
   /* ===== START SCREEN ===== */
   #screen-start{position:absolute;inset:0;}
   #screen-start .bg{position:absolute;inset:-30px;background:url(assets/hero.jpg) center/cover;filter:blur(10px) brightness(.45);}
-  #screen-start .inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;}
-  #screen-start img.wm{width:520px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.7));}
+  #screen-start .inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;}
+  .startgrid{display:flex;align-items:center;gap:44px;width:100%;max-width:1120px;justify-content:center;}
+  .startcol{display:flex;flex-direction:column;gap:22px;}
+  .startcol.left{align-items:center;flex:0 1 560px;}
+  .startcol.right{align-items:stretch;flex:0 1 400px;}
+  #screen-start img.wm{width:100%;max-width:520px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.7));}
   .startcard{background:linear-gradient(180deg,#16273f,#0e1a2c);border:1px solid #31486e;border-radius:12px;
-    padding:26px 34px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+    padding:26px 34px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);align-self:stretch;}
   .startcard label{font-size:11px;font-weight:800;letter-spacing:.14em;color:#7e94b8;text-transform:uppercase;}
-  .startcard input{width:340px;padding:11px 14px;border-radius:8px;border:1px solid #33507c;background:#0d1a2c;color:#eef4fb;
-    font-size:16px;font-weight:700;text-align:center;outline:none;}
+  .startcard input{width:100%;max-width:360px;padding:11px 14px;border-radius:8px;border:1px solid #33507c;background:#0d1a2c;color:#eef4fb;
+    font-size:16px;font-weight:700;text-align:center;outline:none;box-sizing:border-box;}
   .startcard input:focus{border-color:#e9b95a;}
   .bigbtn{padding:13px 44px;border-radius:9px;border:1px solid #f0cd7d;cursor:pointer;
     background:linear-gradient(180deg,#e3b451,#b3872c);color:#241a05;font-size:17px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
     box-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35);}
   .bigbtn:hover{filter:brightness(1.08);}
-  .startsub{font-size:12px;color:#8ba1c2;font-weight:600;max-width:520px;text-align:center;line-height:1.5;}
-  .startsub b{color:#cfe0f5;}
-  .startbrand{display:flex;align-items:center;gap:12px;margin-top:6px;text-decoration:none;padding:9px 18px;border-radius:10px;
+  /* right column: how it works */
+  .howcard{background:linear-gradient(180deg,#16273f,#0e1a2c);border:1px solid #31486e;border-radius:12px;
+    padding:24px 28px;display:flex;flex-direction:column;gap:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+  .howcard h3{margin:0;font-size:19px;font-weight:900;color:var(--cream);letter-spacing:.01em;}
+  .howrow{display:flex;flex-direction:column;gap:6px;}
+  .howrow .lab{font-size:10.5px;font-weight:800;letter-spacing:.15em;color:var(--coral);text-transform:uppercase;}
+  .howrow p{margin:0;font-size:14px;line-height:1.55;color:#c3d4ea;font-weight:600;}
+  .howrow p b{color:#fff;}
+  .startbrand{display:flex;align-items:center;gap:12px;text-decoration:none;padding:11px 18px;border-radius:10px;justify-content:center;
     background:rgba(232,93,74,.08);border:1px solid rgba(232,93,74,.35);transition:background .15s;}
   .startbrand:hover{background:rgba(232,93,74,.16);}
   .startbrand img{height:22px;display:block;}
@@ -269,16 +279,32 @@
   <div id="screen-start">
     <div class="bg"></div>
     <div class="inner">
-      <img class="wm" src="assets/wordmark.jpg" alt="Chief AI Officer">
-      <div class="startcard">
-        <label>Your company name</label>
-        <input id="companyInput" maxlength="28" placeholder="Acme Ltd" autocomplete="off">
-        <button class="bigbtn" onclick="G.start()">Take the job</button>
+      <div class="startgrid">
+        <div class="startcol left">
+          <img class="wm" src="assets/wordmark.jpg" alt="Chief AI Officer">
+          <div class="startcard">
+            <label>Your company name</label>
+            <input id="companyInput" maxlength="28" placeholder="Acme Ltd" autocomplete="off">
+            <button class="bigbtn" onclick="G.start()">Take the job</button>
+          </div>
+          <a class="startbrand" href="https://practical-ai-for-business.co.uk" target="_blank" rel="noopener">
+            <img src="assets/logo-light.png" alt="Practical AI"><span>We fix the real version.</span>
+          </a>
+        </div>
+        <div class="startcol right">
+          <div class="howcard">
+            <h3>How's the game work?</h3>
+            <div class="howrow">
+              <span class="lab">The situation</span>
+              <p>You've just been made Chief AI Officer. No budget authority, a CEO who read one McKinsey article, and a team quietly pasting customer data into personal ChatGPT.</p>
+            </div>
+            <div class="howrow">
+              <span class="lab">The goal</span>
+              <p><b>Survive four quarters.</b> Every scenario in this game happened to a real company.</p>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="startsub">You've just been made Chief AI Officer. No budget authority, a CEO who read one McKinsey article, and a team quietly pasting customer data into personal ChatGPT.<br><b>Survive four quarters.</b> Every scenario in this game happened to a real company.</div>
-      <a class="startbrand" href="https://practical-ai-for-business.co.uk" target="_blank" rel="noopener">
-        <img src="assets/logo-light.png" alt="Practical AI"><span>We fix the real version.</span>
-      </a>
     </div>
   </div>
 

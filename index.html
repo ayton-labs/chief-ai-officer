@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chief AI Officer · A Practical AI game</title>
+<meta name="description" content="You're the Chief AI Officer. No budget, a CEO who read one McKinsey article, and a team pasting customer data into personal ChatGPT. Survive four quarters. Every scenario really happened.">
+<link rel="icon" type="image/png" href="favicon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chief AI Officer · A Practical AI game">
+<meta property="og:description" content="Survive four quarters of AI transformation. No budget, a McKinsey-reading CEO, and a team quietly pasting customer data into ChatGPT. Every scenario happened to a real company.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:site_name" content="Practical AI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chief AI Officer · A Practical AI game">
+<meta name="twitter:description" content="Survive four quarters of AI transformation. Every scenario happened to a real company.">
+<meta name="twitter:image" content="og-image.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --coral:#e85d4a; --coral-dk:#c9422f; --brown:#2c1810; --cream:#f4eee2;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;background:#060c16;overflow:hidden;
+    font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+  #stagewrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
+  #stage{flex:none;width:1600px;height:900px;position:relative;overflow:hidden;background:#0a1420;transform-origin:center center;}
+
+  .hidden{display:none !important;}
+
+  /* ===== BRAND: splash + persistent badge ===== */
+  #splash{position:absolute;inset:0;z-index:80;background:#0a1420;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:16px;animation:splashOut .6s ease 1.9s forwards;}
+  #splash img{width:360px;opacity:0;animation:splashIn 1s ease .2s forwards;}
+  #splash .pres{font-size:12px;font-weight:700;letter-spacing:.32em;color:#5d7396;text-transform:uppercase;opacity:0;animation:splashIn 1s ease .5s forwards;}
+  @keyframes splashIn{to{opacity:1;}}
+  @keyframes splashOut{to{opacity:0;visibility:hidden;}}
+  #brandbadge{position:absolute;right:18px;bottom:16px;z-index:70;display:flex;align-items:center;gap:10px;
+    padding:9px 15px;border-radius:9px;background:rgba(10,18,32,.85);border:1px solid rgba(232,93,74,.55);
+    backdrop-filter:blur(4px);text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:background .15s,border-color .15s;}
+  #brandbadge:hover{background:rgba(16,28,48,.96);border-color:var(--coral);}
+  #brandbadge img{height:19px;display:block;}
+  #brandbadge span{font-size:11px;font-weight:800;letter-spacing:.06em;color:#9db2d2;text-transform:uppercase;
+    border-left:1px solid rgba(255,255,255,.16);padding-left:10px;}
+  #brandbadge span b{color:var(--coral);}
+  body.in-game #brandbadge{display:none;}
+  /* in-game persistent mark, right of the clock in the top bar */
+  .topbrand{display:flex;align-items:center;gap:8px;padding:0 16px;border-left:1px solid #223755;text-decoration:none;}
+  .topbrand img{height:16px;display:block;opacity:.92;}
+  .topbrand span{font-size:8.5px;font-weight:800;letter-spacing:.1em;color:#7e94b8;text-transform:uppercase;}
+  .topbrand:hover img{opacity:1;} .topbrand:hover span{color:var(--coral);}
+
+  /* ===== SHARED CHROME ===== */
+  .panel{position:absolute;background:linear-gradient(180deg,#16273f 0%,#0e1a2c 100%);
+    border:1px solid #31486e;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #2a3f61;
+    background:linear-gradient(180deg,#1d3252 0%,#132440 100%);border-radius:8px 8px 0 0;}
+  .panel-title{color:#dfe9f7;font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
+  .chip{font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:4px;text-transform:uppercase;background:#2a3f61;color:#cfe0f5;}
+  .gold{color:#e9b95a;} .red{color:#ef6a54;} .green{color:#63c37e;}
+  .icoimg{width:26px;height:26px;border-radius:6px;border:1px solid #33507c;object-fit:cover;background:#101d33;}
+
+  /* ===== START SCREEN ===== */
+  #screen-start{position:absolute;inset:0;}
+  #screen-start .bg{position:absolute;inset:-30px;background:url(assets/hero.jpg) center/cover;filter:blur(10px) brightness(.45);}
+  #screen-start .inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;}
+  #screen-start img.wm{width:520px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.7));}
+  .startcard{background:linear-gradient(180deg,#16273f,#0e1a2c);border:1px solid #31486e;border-radius:12px;
+    padding:26px 34px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+  .startcard label{font-size:11px;font-weight:800;letter-spacing:.14em;color:#7e94b8;text-transform:uppercase;}
+  .startcard input{width:340px;padding:11px 14px;border-radius:8px;border:1px solid #33507c;background:#0d1a2c;color:#eef4fb;
+    font-size:16px;font-weight:700;text-align:center;outline:none;}
+  .startcard input:focus{border-color:#e9b95a;}
+  .bigbtn{padding:13px 44px;border-radius:9px;border:1px solid #f0cd7d;cursor:pointer;
+    background:linear-gradient(180deg,#e3b451,#b3872c);color:#241a05;font-size:17px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+    box-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35);}
+  .bigbtn:hover{filter:brightness(1.08);}
+  .startsub{font-size:12px;color:#8ba1c2;font-weight:600;max-width:520px;text-align:center;line-height:1.5;}
+  .startsub b{color:#cfe0f5;}
+  .startbrand{display:flex;align-items:center;gap:12px;margin-top:6px;text-decoration:none;padding:9px 18px;border-radius:10px;
+    background:rgba(232,93,74,.08);border:1px solid rgba(232,93,74,.35);transition:background .15s;}
+  .startbrand:hover{background:rgba(232,93,74,.16);}
+  .startbrand img{height:22px;display:block;}
+  .startbrand span{font-size:13px;font-weight:800;color:var(--cream);letter-spacing:.01em;}
+
+  /* ===== TOP BAR ===== */
+  .topbar{position:absolute;top:0;left:0;right:0;height:58px;display:flex;align-items:stretch;z-index:30;
+    background:linear-gradient(180deg,#152742 0%,#0d1930 100%);border-bottom:2px solid #2c4166;box-shadow:0 4px 18px rgba(0,0,0,.5);}
+  .logo{display:flex;align-items:center;padding:0 14px;background:linear-gradient(180deg,#1c3457,#12233d);border-right:1px solid #2c4166;}
+  .logo img{height:44px;}
+  .stat{display:flex;align-items:center;gap:9px;padding:0 16px;border-right:1px solid #223755;}
+  .stat img{width:30px;height:30px;border-radius:6px;border:1px solid #33507c;object-fit:cover;}
+  .stat .lab{font-size:9.5px;font-weight:800;letter-spacing:.12em;color:#7e94b8;text-transform:uppercase;}
+  .stat .val{font-size:16px;font-weight:900;color:#f0f5fc;line-height:1.15;}
+  .stat .sub{font-size:10px;font-weight:700;}
+  .stars{font-size:14px;letter-spacing:2px;color:#e9b95a;} .stars .off{color:#3d5478;}
+  .clock{margin-left:auto;display:flex;align-items:center;gap:10px;padding:0 16px;}
+  .clock .val{font-size:13px;font-weight:800;color:#eef4fb;} .clock .lab{font-size:9px;font-weight:700;letter-spacing:.1em;color:#7e94b8;text-align:right;}
+
+  /* ===== GAME SCENE ===== */
+  #screen-game{position:absolute;inset:0;}
+  .scene-blur{position:absolute;inset:-20px;background:url(assets/hero.jpg) center/cover;filter:blur(16px) brightness(.5) saturate(1.05);}
+  .sceneview{position:absolute;left:185px;top:64px;width:1230px;height:676px;overflow:hidden;border-radius:4px;
+    box-shadow:0 0 70px 32px rgba(8,16,28,.6), 0 14px 44px rgba(0,0,0,.55);}
+  .scenerig{position:absolute;inset:0;transition:transform 1.4s cubic-bezier(.5,.05,.3,1), transform-origin 1.4s cubic-bezier(.5,.05,.3,1);will-change:transform;}
+  .sceneimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+  .tomb{position:absolute;z-index:21;filter:drop-shadow(0 2px 4px rgba(0,0,0,.65));}
+  .tomb .tt{background:rgba(232,227,212,.96);border:1px solid rgba(90,80,60,.55);border-radius:3px;padding:3px 7px;
+    font-size:9.5px;font-weight:800;color:#332c20;line-height:1.2;white-space:nowrap;transform:rotate(-1.5deg);font-family:Georgia,serif;text-align:center;}
+  .tomb:nth-of-type(2) .tt{transform:rotate(1.2deg);}
+  .tomb:nth-of-type(3) .tt{transform:rotate(-.8deg);}
+
+  /* callout: fixed location banner at the top of the scene view */
+  .callout{position:absolute;left:800px;top:72px;transform:translateX(-50%);z-index:25;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));transition:opacity .3s;}
+  .co-bubble{background:linear-gradient(180deg,#fdf6e8,#f3e6c8);border:2px solid #caa64f;border-radius:9px;padding:8px 14px 9px;display:flex;gap:10px;align-items:center;}
+  .co-ico{width:30px;height:30px;border-radius:50%;border:2px solid #a83527;object-fit:cover;background:#d84b3e;}
+  .co-t{font-size:14px;font-weight:900;color:#3c2e10;letter-spacing:.03em;text-transform:uppercase;}
+  .co-s{font-size:10px;font-weight:700;color:#7c6430;margin-top:1px;}
+  .co-tail{display:none;}
+
+  /* fires */
+  .fires{left:14px;top:72px;width:296px;}
+  .fire{display:flex;gap:9px;align-items:center;padding:8px 10px;border-bottom:1px solid #1c2f4c;transition:opacity .3s;}
+  .fire img{width:26px;height:26px;border-radius:6px;border:1px solid #33507c;object-fit:cover;flex:none;}
+  .fire.cur{background:linear-gradient(90deg,rgba(233,185,90,.16),transparent 75%);}
+  .fire.done{opacity:.38;}
+  .fire.done .ft{text-decoration:line-through;}
+  .fire .ftxt{flex:1;min-width:0;}
+  .fire .ft{font-size:12px;font-weight:800;color:#e8eff9;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .fire .fs{font-size:10.5px;font-weight:600;color:#7e94b8;margin-top:1px;}
+  .fire .fr{text-align:right;flex:none;}
+  .fire .frv{font-size:12px;font-weight:900;}
+  .fire .frt{font-size:9.5px;font-weight:700;color:#7e94b8;}
+
+  /* company overview */
+  .company{left:14px;bottom:14px;width:296px;}
+  .crow{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;border-bottom:1px solid #1c2f4c;}
+  .crow:last-child{border-bottom:none;}
+  .crow .cl{font-size:11.5px;font-weight:700;color:#9db2d2;}
+  .crow .cv{font-size:13px;font-weight:900;color:#eef4fb;}
+  .bar{width:104px;height:9px;background:#0d1a2c;border:1px solid #2a3f61;border-radius:5px;overflow:hidden;}
+  .bar i{display:block;height:100%;border-radius:4px;transition:width .5s;}
+
+  /* incident */
+  .incident{right:14px;top:72px;width:372px;display:flex;flex-direction:column;}
+  .inc-sub{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:1px solid #1c2f4c;}
+  .inc-cust{font-size:11.5px;font-weight:800;color:#cfe0f5;letter-spacing:.04em;text-transform:uppercase;}
+  .diff{font-size:8.5px;font-weight:900;color:#ff8d77;letter-spacing:.06em;}
+  .photo{margin:10px 12px 6px;height:138px;border-radius:7px;border:1px solid #33507c;position:relative;overflow:hidden;
+    background-size:cover;background-position:center 25%;display:flex;align-items:flex-end;}
+  .photo .port{position:absolute;left:8px;bottom:8px;width:52px;height:64px;border-radius:6px;border:2px solid #caa64f;object-fit:cover;object-position:top;box-shadow:0 4px 10px rgba(0,0,0,.5);}
+  .sec{padding:2px 14px 6px;}
+  .sec h4{font-size:10.5px;font-weight:900;letter-spacing:.12em;color:#7e94b8;text-transform:uppercase;margin:6px 0 4px;}
+  .story{font-size:13px;line-height:1.48;color:#e7eefb;font-style:italic;}
+  .comp{display:flex;gap:8px;align-items:flex-start;margin-bottom:4px;}
+  .comp .ci{width:14px;height:14px;flex:none;border-radius:50%;background:#5c2019;border:1px solid #a03a2c;color:#ffb3a3;
+    font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .comp p{font-size:11.5px;line-height:1.38;color:#cdd9ec;}
+  .choices{padding:2px 14px 12px;display:flex;flex-direction:column;gap:8px;margin-top:auto;}
+  .choices-head{display:flex;align-items:center;gap:8px;margin:2px 0 1px;}
+  .choices-head::before,.choices-head::after{content:"";flex:1;height:1px;background:#2a3f61;}
+  .choices-head b{font-size:12px;font-weight:900;letter-spacing:.14em;color:#eec267;text-transform:uppercase;
+    animation:chpulse 1.6s ease-in-out infinite;}
+  @keyframes chpulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+  .choice{border-radius:8px;padding:10px 12px;text-align:center;border:1px solid;cursor:pointer;
+    box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.15);transition:filter .15s, transform .1s;}
+  .choice:hover{filter:brightness(1.14);transform:translateY(-1px) scale(1.01);}
+  .choice b{display:block;font-size:13.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;}
+  .choice span{display:block;font-size:10.5px;font-weight:700;margin-top:3px;opacity:.9;}
+  .ch-red{background:linear-gradient(180deg,#c9503f,#96352a);border-color:#e0705d;color:#ffe9e4;}
+  .ch-gold{background:linear-gradient(180deg,#d9a844,#a97f27);border-color:#f0cd7d;color:#fff6e0;}
+  .ch-green{background:linear-gradient(180deg,#4da368,#357a49);border-color:#74c78e;color:#e9ffee;}
+  .ch-blue{background:linear-gradient(180deg,#3d6ea8,#2a4d7d);border-color:#5f92c9;color:#e4f0ff;}
+
+  /* heatmap */
+  .heat{right:14px;bottom:14px;width:372px;}
+  .heat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:9px 12px 11px;}
+  .cell{height:32px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:900;color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.14);transition:background .6s;}
+
+  /* shop */
+  .shop{left:322px;bottom:14px;width:878px;}
+  .shop-row{display:flex;gap:8px;padding:9px 11px 11px;}
+  .item{flex:1;background:linear-gradient(180deg,#1b3050,#12233c);border:1px solid #31486e;border-radius:7px;
+    padding:7px 8px 8px;cursor:pointer;transition:filter .15s;position:relative;}
+  .item:hover{filter:brightness(1.15);}
+  .item.owned{opacity:.45;cursor:default;}
+  .item.owned::after{content:"OWNED";position:absolute;top:6px;right:7px;font-size:7.5px;font-weight:900;color:#63c37e;letter-spacing:.06em;}
+  .item.poor{opacity:.55;cursor:not-allowed;}
+  .item h5{font-size:11px;font-weight:800;color:#e8eff9;line-height:1.2;}
+  .item .lv{font-size:8.5px;font-weight:800;letter-spacing:.07em;color:#7e94b8;text-transform:uppercase;margin:1px 0 3px;}
+  .item .fx{font-size:9.5px;line-height:1.28;color:#9db2d2;min-height:22px;}
+  .item .pr{margin-top:5px;text-align:center;background:#0d1a2c;border:1px solid #2a3f61;border-radius:5px;padding:4px;font-size:11.5px;font-weight:900;color:#eec267;}
+
+  /* toast */
+  #toast{position:absolute;left:800px;top:600px;transform:translateX(-50%) scale(.92);z-index:40;max-width:680px;
+    background:rgba(12,20,34,.97);border:2px solid var(--coral);border-radius:12px;padding:18px 34px;text-align:center;
+    font-size:19px;font-weight:800;color:#fff2ec;line-height:1.35;box-shadow:0 16px 44px rgba(0,0,0,.65), 0 0 0 6px rgba(232,93,74,.12);
+    opacity:0;transition:opacity .25s, transform .25s cubic-bezier(.34,1.56,.64,1);pointer-events:none;}
+  #toast.show{opacity:1;transform:translateX(-50%) scale(1);}
+
+  /* modal */
+  .modal-wrap{position:absolute;inset:0;background:rgba(4,8,16,.72);z-index:60;display:flex;align-items:center;justify-content:center;}
+  .modal{width:760px;background:linear-gradient(180deg,#16273f,#0d1828);border:1px solid #3a5884;border-radius:12px;
+    box-shadow:0 30px 80px rgba(0,0,0,.7);overflow:hidden;}
+  .modal .mh{padding:14px 20px;border-bottom:1px solid #2a3f61;background:linear-gradient(180deg,#1d3252,#132440);
+    font-size:15px;font-weight:900;letter-spacing:.08em;color:#eec267;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;}
+  .modal .mb{padding:20px 28px;font-size:14px;line-height:1.6;color:#dbe6f5;}
+  .modal .mb .rl{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1c2f4c;font-weight:700;}
+  .modal .mb .rl:last-child{border-bottom:none;}
+  .brief-h{font-size:12px;font-weight:900;letter-spacing:.14em;color:#e9b95a;text-transform:uppercase;margin:18px 0 7px;}
+  .brief-h:first-child{margin-top:0;}
+  .brief-p{font-size:15px;line-height:1.55;color:#e7eefb;}
+  .brief-row{display:flex;gap:13px;align-items:flex-start;padding:7px 0;}
+  .brief-row img{width:32px;height:32px;border-radius:7px;border:1px solid #33507c;flex:none;margin-top:2px;}
+  .brief-row p{font-size:14.5px;line-height:1.5;color:#dbe6f5;}
+  .brief-row b{color:#f0f5fc;}
+  .brief-goal{margin-top:18px;padding:14px 18px;border-radius:9px;background:rgba(233,185,90,.12);border:1px solid #a5822c;
+    font-size:15px;font-weight:800;color:#f7e8c0;line-height:1.55;}
+  .modal .mf{padding:14px 22px 18px;display:flex;gap:10px;justify-content:center;}
+
+  /* ===== END SCREEN ===== */
+  #screen-end{position:absolute;inset:0;}
+  #screen-end .bg{position:absolute;inset:0;background-size:cover;background-position:center;}
+  #screen-end .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,18,.92) 0%,rgba(6,10,18,.75) 45%,rgba(6,10,18,.25) 100%);}
+  .verdict{position:absolute;left:70px;top:50%;transform:translateY(-50%);width:600px;
+    background:rgba(10,18,32,.92);border:1px solid #3a5884;border-radius:14px;padding:26px 30px;box-shadow:0 30px 80px rgba(0,0,0,.7);}
+  .verdict img.wm{width:250px;margin-bottom:10px;}
+  .verdict .co{font-size:12px;font-weight:800;letter-spacing:.14em;color:#7e94b8;text-transform:uppercase;}
+  .verdict h1{font-size:34px;font-weight:900;color:#eec267;letter-spacing:.02em;line-height:1.1;margin:6px 0 4px;text-transform:uppercase;}
+  .verdict .vsub{font-size:13.5px;color:#dbe6f5;line-height:1.5;margin-bottom:14px;}
+  .vstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+  .vstat{background:#0d1a2c;border:1px solid #2a3f61;border-radius:8px;padding:8px 10px;text-align:center;}
+  .vstat .n{font-size:20px;font-weight:900;color:#f0f5fc;}
+  .vstat .l{font-size:8.5px;font-weight:800;letter-spacing:.1em;color:#7e94b8;text-transform:uppercase;margin-top:2px;}
+  .ach{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+  .ach span{font-size:10px;font-weight:800;padding:4px 10px;border-radius:20px;background:#3d3014;border:1px solid #8a6a1e;color:#eec267;letter-spacing:.03em;}
+  .vbtns{display:flex;gap:10px;flex-wrap:wrap;}
+  .vbtn{padding:11px 18px;border-radius:8px;font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;border:1px solid;text-decoration:none;display:inline-block;}
+  .vb-gold{background:linear-gradient(180deg,#e3b451,#b3872c);border-color:#f0cd7d;color:#241a05;}
+  .vb-blue{background:linear-gradient(180deg,#3d6ea8,#2a4d7d);border-color:#5f92c9;color:#e4f0ff;}
+  .vb-ghost{background:transparent;border-color:#3a5884;color:#9db2d2;}
+  .vb-coral{background:linear-gradient(180deg,var(--coral),var(--coral-dk));border-color:#f08975;color:#fff;box-shadow:0 4px 14px rgba(232,93,74,.35);}
+  .vb-coral:hover{filter:brightness(1.08);}
+  .vfoot{margin-top:14px;font-size:10.5px;color:#68809f;line-height:1.5;}
+  .vfoot a{color:#9db2d2;}
+</style>
+</head>
+<body>
+<div id="stagewrap"><div id="stage">
+
+  <!-- BRAND SPLASH -->
+  <div id="splash">
+    <img src="assets/logo-light.png" alt="Practical AI">
+    <div class="pres">presents</div>
+  </div>
+
+  <!-- PERSISTENT BADGE (start + end screens) -->
+  <a id="brandbadge" href="https://practical-ai-for-business.co.uk" target="_blank" rel="noopener">
+    <img src="assets/logo-light.png" alt="Practical AI">
+    <span>A <b>Practical AI</b> game ↗</span>
+  </a>
+
+  <!-- START -->
+  <div id="screen-start">
+    <div class="bg"></div>
+    <div class="inner">
+      <img class="wm" src="assets/wordmark.jpg" alt="Chief AI Officer">
+      <div class="startcard">
+        <label>Your company name</label>
+        <input id="companyInput" maxlength="28" placeholder="Acme Ltd" autocomplete="off">
+        <button class="bigbtn" onclick="G.start()">Take the job</button>
+      </div>
+      <div class="startsub">You've just been made Chief AI Officer. No budget authority, a CEO who read one McKinsey article, and a team quietly pasting customer data into personal ChatGPT.<br><b>Survive four quarters.</b> Every scenario in this game happened to a real company.</div>
+      <a class="startbrand" href="https://practical-ai-for-business.co.uk" target="_blank" rel="noopener">
+        <img src="assets/logo-light.png" alt="Practical AI"><span>We fix the real version.</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="screen-game" class="hidden">
+    <div class="scene-blur"></div>
+    <div class="sceneview">
+      <div class="scenerig" id="rig">
+        <img class="sceneimg" src="assets/hero.jpg" alt="">
+        <div class="tomb" style="left:126px;top:492px;"><div class="tt">CHATBOT PILOT '24</div></div>
+        <div class="tomb" style="left:196px;top:568px;"><div class="tt">INNOVATION LAB</div></div>
+        <div class="tomb" style="left:268px;top:506px;"><div class="tt">COPILOT ROLLOUT Q2</div></div>
+      </div>
+    </div>
+
+    <div class="topbar">
+      <div class="logo"><img src="assets/wordmark.jpg" alt=""></div>
+      <div class="stat"><img src="assets/icon0.jpg"><div><div class="lab">Budget</div><div class="val" id="hud-budget">£250,000</div><div class="sub red" id="hud-burn"></div></div></div>
+      <div class="stat"><img src="assets/icon1.jpg"><div><div class="lab">Board Confidence</div><div class="stars" id="hud-board"></div></div></div>
+      <div class="stat"><img src="assets/icon2.jpg"><div><div class="lab">AI Champions</div><div class="val" id="hud-champ">3 / 12</div></div></div>
+      <div class="stat"><img src="assets/icon3.jpg"><div><div class="lab">Adoption</div><div class="val gold" id="hud-adoption">8%</div><div class="sub" id="hud-adsub"></div></div></div>
+      <div class="clock"><div><div class="val" id="hud-clock">Q1 · Week 1</div><div class="lab" id="hud-company"></div></div></div>
+      <a class="topbrand" href="https://practical-ai-for-business.co.uk" target="_blank" rel="noopener">
+        <img src="assets/logo-light.png" alt="Practical AI"><span>a game ↗</span>
+      </a>
+    </div>
+
+    <div class="callout" id="callout">
+      <div class="co-bubble"><img class="co-ico" id="co-ico" src="assets/icon4.jpg"><div><div class="co-t" id="co-title">—</div><div class="co-s" id="co-sub">—</div></div></div>
+      <div class="co-tail"></div>
+    </div>
+
+    <div class="panel fires">
+      <div class="panel-head"><span class="panel-title">Open Fires</span><span class="chip" id="fires-count">3</span></div>
+      <div id="fires-list"></div>
+    </div>
+
+    <div class="panel company">
+      <div class="panel-head"><span class="panel-title">Company Overview</span><span class="chip" id="ov-q">Q1</span></div>
+      <div class="crow"><span class="cl">Adoption</span><span class="bar"><i id="bar-ad" style="background:#e9b95a;width:8%"></i></span><span class="cv" id="ov-ad">8%</span></div>
+      <div class="crow"><span class="cl">Team Morale</span><span class="bar"><i id="bar-mo" style="background:#63c37e;width:60%"></i></span><span class="cv" id="ov-mo">60%</span></div>
+      <div class="crow"><span class="cl">Shadow AI Risk</span><span class="bar"><i id="bar-sh" style="background:#e0503f;width:30%"></i></span><span class="cv" id="ov-sh">MEDIUM</span></div>
+      <div class="crow"><span class="cl">Runway</span><span class="cv" id="ov-run">—</span></div>
+      <div class="crow"><span class="cl">Legal</span><span class="cv" id="ov-legal">WATCHFUL</span></div>
+    </div>
+
+    <div class="panel incident" id="incident"></div>
+
+    <div class="panel heat">
+      <div class="panel-head"><span class="panel-title">Org Heatmap</span><span class="chip">MAP</span></div>
+      <div class="heat-grid" id="heatgrid"></div>
+    </div>
+
+    <div class="panel shop">
+      <div class="panel-head"><span class="panel-title">The Tool Stack</span><span class="chip">Spend wisely</span></div>
+      <div class="shop-row" id="shoprow"></div>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+
+  <!-- END -->
+  <div id="screen-end" class="hidden">
+    <div class="bg" id="end-bg"></div>
+    <div class="shade"></div>
+    <div class="verdict">
+      <img class="wm" src="assets/wordmark.jpg" alt="">
+      <div class="co" id="end-company">ACME LTD · YEAR ONE REPORT</div>
+      <h1 id="end-title">ACTUALLY SHIPPING</h1>
+      <div class="vsub" id="end-sub"></div>
+      <div class="vstats">
+        <div class="vstat"><div class="n gold" id="es-ad">0%</div><div class="l">Final adoption</div></div>
+        <div class="vstat"><div class="n" id="es-mo">0%</div><div class="l">Morale</div></div>
+        <div class="vstat"><div class="n" id="es-bu">£0</div><div class="l">Budget left</div></div>
+      </div>
+      <div class="ach" id="end-ach"></div>
+      <div class="vbtns">
+        <button class="vbtn vb-gold" onclick="G.downloadCard(this)">Download your card</button>
+        <button class="vbtn vb-blue" onclick="G.copyShare(this)">Copy the post</button>
+        <button class="vbtn vb-blue" onclick="location.reload()">Play again</button>
+        <a class="vbtn vb-coral" href="https://practical-ai-for-business.co.uk" target="_blank" rel="noopener">Fix it for real →</a>
+      </div>
+      <div class="vfoot">
+        <img src="assets/logo-light.png" alt="Practical AI" style="height:20px;display:block;margin-bottom:8px;">
+        Every scenario in this game happened to a real company. Based on 250+ executives across 38 industries.<br>
+        Built in a weekend with the same tools we teach · <a href="https://practical-ai-for-business.co.uk" target="_blank" rel="noopener">practical-ai-for-business.co.uk</a></div>
+    </div>
+  </div>
+  <canvas id="cardCanvas" width="1200" height="1200" style="display:none;"></canvas>
+
+  <!-- MODAL -->
+  <div class="modal-wrap hidden" id="modalwrap">
+    <div class="modal">
+      <div class="mh"><span id="modal-title">Board Review</span><span class="chip" id="modal-chip"></span></div>
+      <div class="mb" id="modal-body"></div>
+      <div class="mf"><button class="bigbtn" style="font-size:13px;padding:10px 30px;" id="modal-btn" onclick="G.modalNext()">Continue</button></div>
+    </div>
+  </div>
+
+</div></div>
+
+<script>
+const ART = {
+  hero: "assets/hero.jpg", wordmark: "assets/wordmark.jpg",
+  icons: ["assets/icon0.jpg","assets/icon1.jpg","assets/icon2.jpg","assets/icon3.jpg","assets/icon4.jpg","assets/icon5.jpg","assets/icon6.jpg","assets/icon7.jpg","assets/icon8.jpg","assets/icon9.jpg","assets/icon10.jpg","assets/icon11.jpg"],
+  ports: ["assets/p0.jpg","assets/p1.jpg","assets/p2.jpg","assets/p3.jpg","assets/p4.jpg","assets/p5.jpg","assets/p6.jpg"],
+  photos: {
+    receipt:"assets/closeup-receipt.jpg", queue:"assets/closeup-queue.jpg", posters:"assets/closeup-posters.jpg", pallets:"assets/closeup-pallets.jpg",
+    intern:"assets/closeup-intern.jpg", tombstone:"assets/closeup-tombstone.jpg", consultant:"assets/cast-consultant.jpg", automator:"assets/cast-automator.jpg",
+    theatre:"assets/ending-theatre.jpg"
+  },
+  endings: { fired:"assets/ending-fired.jpg", graveyard:"assets/ending-graveyard.jpg", shipping:"assets/ending-shipping.jpg", theatre:"assets/ending-theatre.jpg" },
+  logo: "assets/logo-light.png"
+};
+
+// ---------- scaling ----------
+function fit(){
+  const vw = (window.visualViewport && visualViewport.width)  || document.documentElement.clientWidth  || innerWidth;
+  const vh = (window.visualViewport && visualViewport.height) || document.documentElement.clientHeight || innerHeight;
+  const s = Math.min(vw/1600, vh/900);
+  const st = document.getElementById('stage');
+  st.style.transform = 'scale('+s+')';
+}
+addEventListener('resize', fit);
+addEventListener('load', fit);
+if(window.visualViewport) visualViewport.addEventListener('resize', fit);
+fit(); setTimeout(fit,120); setTimeout(fit,600); setTimeout(fit,1500);
+
+// ---------- camera ----------
+// per-card focus: x/y as % of the scene image, z = zoom
+const CAM = {
+  licences:   {x:44,y:80,z:1.55},  // basement pallets
+  deck:       {x:42,y:14,z:1.55},  // boardroom screen
+  robot:      {x:40,y:48,z:1.5},   // middle offices
+  tokens:     {x:22,y:40,z:1.65},  // finance receipt
+  consultant: {x:62,y:15,z:1.55},  // boardroom, the easel side
+  ghost:      {x:76,y:14,z:1.65},  // roof sunbather
+  leak:       {x:50,y:58,z:1.55},  // ground floor cubicles
+  bottleneck: {x:66,y:35,z:1.6},   // the queue
+  linkedin:   {x:38,y:12,z:1.55},  // the big screen
+  day21:      {x:24,y:78,z:1.55},  // the graveyard
+  shadow:     {x:56,y:46,z:1.45},  // middle floor
+  renewal:    {x:50,y:50,z:1.0}    // wide, the whole mess
+};
+function camera(id){
+  const rig = document.getElementById('rig');
+  const c = CAM[id] || {x:50,y:50,z:1};
+  rig.style.transformOrigin = c.x+'% '+c.y+'%';
+  rig.style.transform = 'scale('+c.z+')';
+}
+function cameraWide(){ const rig=document.getElementById('rig'); if(rig){ rig.style.transformOrigin='50% 50%'; rig.style.transform='scale(1)'; } }
+
+// ---------- state ----------
+let S = null;
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const fmtGBP = n => '£' + Math.round(n).toLocaleString('en-GB');
+
+// ---------- cards ----------
+// eff keys: ad mo bu bo sh ch(champions) tools
+const CARDS = [
+ // ---- Q1 ----
+ {q:1,id:'licences',title:'Licence Graveyard',dept:'Finance review',time:'1h 35m',icon:6,port:3,photo:'pallets',
+  stake:'Stakeholder: The CFO',tag:'BUDGET HAWK',
+  story:'"We bought 200 seats of three AI tools last year. Eleven have been opened. The renewal invoice arrives Thursday."',
+  comps:['IT says half the login emails bounced in 2025','Nobody can name what the tools actually do','The vendor has invited the CEO to a summit in Lisbon'],
+  choices:[
+   {c:'ch-red',l:'Renew the lot',s:'Looks decisive · nothing changes',e:{bu:-25000,bo:1,mo:-3,tools:1},t:'Renewed. Nothing changes except the invoice.'},
+   {c:'ch-gold',l:'Cancel + run a training day',s:'£6,500 · people over software',e:{bu:-6500,ad:10,bo:-1},f:'training',t:'The room is sceptical for an hour. Then quietly hooked.',quote:1},
+   {c:'ch-green',l:'Cancel everything, bank the cash',s:'Save £15k · pray',e:{bu:15000,ad:-2,sh:8},t:'People keep using personal accounts. Quietly.',quote:1}]},
+ {q:1,id:'deck',title:'Deck Due Friday',dept:'Boardroom',time:'1h 10m',icon:3,port:0,photo:'theatre',
+  stake:'Stakeholder: The CEO',tag:'DIFFICULT STAKEHOLDER',
+  story:'"I need an AI strategy deck by Friday. Proper one. Like the deck {rival} had on LinkedIn." He does not want a demo. He wants slides.',
+  comps:['The competitor deck was 97 slides','He has already announced it internally','Nobody has defined the word strategy'],
+  choices:[
+   {c:'ch-red',l:'Write the 97 slides',s:'Board loves it · nothing ships',e:{bo:2,mo:-4},f:'theatre',t:'Beautiful deck. Changes nothing.',quote:1},
+   {c:'ch-gold',l:'Refuse slides, demo his own inbox live',s:'Risky · real',e:{},sp:'demo',t:''},
+   {c:'ch-blue',l:'Let the intern draft it with AI',s:'Fast · unreviewed',e:{mo:2,sh:6,bo:1},t:'It is 80% right. Nobody checks the other 20%.',quote:1}]},
+ {q:1,id:'robot',title:'Robot-Voice Campaign',dept:'Marketing',time:'45m',icon:5,port:2,photo:'posters',
+  stake:'Stakeholder: Head of Marketing',tag:'MORTIFIED',
+  story:'Marketing shipped a campaign written entirely by AI. It says "in today\'s fast-paced digital landscape" four times. The CEO saw it on the train.',
+  comps:['Customers are replying with screenshots','The team says "the tool did it"','No brand voice was loaded into anything'],
+  choices:[
+   {c:'ch-red',l:'Ban AI in marketing',s:'Optics · it goes underground',e:{ad:-5,sh:7,bo:1},t:'Banned by memo at 10am. Underground by lunch.',quote:1},
+   {c:'ch-gold',l:'Run a context workshop',s:'£2,000 · write the voice down',e:{bu:-2000,ad:6,mo:3},f:'context',t:'Outputs stop sounding like a robot within a week.'},
+   {c:'ch-blue',l:'Buy an enterprise brand-safe tool',s:'£18,000 · it has a dashboard',e:{bu:-18000,bo:1,mo:-4,tools:1},t:'It has a dashboard. The dashboard is beige.',quote:1}]},
+ // ---- Q2 ----
+ {q:2,id:'tokens',title:'The Token Bill',dept:'Finance',time:'20m',icon:10,port:3,photo:'receipt',emergency:1,
+  stake:'Stakeholder: The CFO',tag:'DIFFICULT STAKEHOLDER',
+  story:'"Congratulations. People are finally using AI. The API bill is now half of payroll and I want every key cancelled by Friday."',
+  comps:['He printed the usage dashboard. It jammed the printer.','Approved £180k for a consultant. Furious about £11k of tokens.','Your top user burned 40M tokens automating month-end. It worked.'],
+  choices:[
+   {c:'ch-red',l:'Cancel the tokens',s:'Budget saved · adoption collapses',e:{bu:8000,sh:10,bo:1},sp:'cancelTokens',t:'The one thing that was working is gone.',quote:1},
+   {c:'ch-gold',l:'Defend the spend',s:'Needs evidence you built earlier',e:{},sp:'defend',t:''},
+   {c:'ch-green',l:'Go unlimited · £30,000/qtr',s:'Power users go feral',e:{bu:-30000,ad:8},f:'unlimited',t:'Your best people stop rationing. Finance starts a spreadsheet about you.',quote:1}]},
+ {q:2,id:'consultant',title:'Consultant Attack',dept:'Boardroom',time:'imminent',icon:8,port:1,photo:'consultant',
+  stake:'Stakeholder: The Consultant',tag:'RISK: £180,000',
+  story:'A consultancy has quoted £180,000 for a chatbot that answers three FAQs. The deck is 97 slides. The board loves the deck.',
+  comps:['Slide 40 is just the word "Synergy"','The demo was a video, not software','He quoted your own website back to you as proprietary insight'],
+  choices:[
+   {c:'ch-red',l:'Sign it',s:'£60k now · board delighted',e:{bu:-60000,bo:2,ad:1},t:'Phase 2 will be quoted separately.',quote:1},
+   {c:'ch-gold',l:'Counter-pitch: build it in a week',s:'£4,000 · you against the deck',e:{},sp:'counter',t:''},
+   {c:'ch-blue',l:'Let the board vote',s:'Democracy is a strategy',e:{},sp:'vote',t:''}]},
+ {q:2,id:'ghost',title:'Ghost Employee',dept:'Ops',time:'???',icon:9,port:5,photo:'automator',
+  stake:'Stakeholder: The Automator',tag:'SUSPICIOUSLY RELAXED',
+  story:'Someone in Ops automated their entire job three months ago. Output perfect, on time, every time. They were seen at a golf course on Tuesday.',
+  comps:['Their daily report is stamped 3:00 AM exactly, every day','The scripts live on their personal laptop','HR asks: disciplinary or promotion?'],
+  choices:[
+   {c:'ch-red',l:'Fire them',s:'Message sent · wrong one',e:{mo:-10,sh:8,bo:1},t:'Every other script in the company goes deeper underground.',quote:1},
+   {c:'ch-gold',l:'Promote them to AI Champion',s:'£8,000 · they teach the floor',e:{bu:-8000,ch:2,ad:8,mo:5},t:'They teach the whole floor in a fortnight. Golf on Fridays now.',quote:1},
+   {c:'ch-blue',l:'Say nothing. Watch.',s:'You now employ a ghost',e:{sh:10,ad:2},t:'You now run a company with a ghost in it.'}]},
+ // ---- Q3 ----
+ {q:3,id:'leak',title:'Data Leak',dept:'Legal floor',time:'35m',icon:4,port:4,photo:'intern',emergency:1,
+  stake:'Stakeholder: The Intern',tag:'TERRIFIED',
+  story:'"Everyone does it. I had a deadline." The intern pasted the entire customer list into personal ChatGPT. Legal found out from a screenshot on the company WhatsApp.',
+  comps:['Legal wants AI banned company-wide','The intern is somehow your most productive employee','IT says they warned everyone in a 2024 email'],
+  choices:[
+   {c:'ch-red',l:'Ban personal AI outright',s:'Legal happy · risk UP',e:{sh:12,mo:-6,bo:1,ad:-6},t:'The ban works brilliantly, on paper.',quote:1},
+   {c:'ch-gold',l:'Amnesty + approved tools + training',s:'£9,000 · fix the cause',e:{bu:-9000,sh:-20,ad:7,mo:4,bo:-1},f:'training',t:'Legal hates it. It works.',quote:1},
+   {c:'ch-blue',l:'Quietly promote the intern',s:'He is now senior',e:{mo:3,ad:3,sh:6},t:'He is now the most senior 22-year-old in the company.',quote:1}]},
+ {q:3,id:'bottleneck',title:'Bottleneck Down',dept:'Everywhere',time:'ongoing',icon:7,port:2,photo:'queue',
+  stake:'Stakeholder: The Bottleneck',tag:'OFF SICK',
+  story:'The one person who actually gets AI is off sick. Approvals have stopped. Prompts queue. Someone printed an email to ask her about it.',
+  comps:['NOW SERVING has said 47 since Tuesday','Her quick guide is nine unread pages','Two teams reverted to how we did it before'],
+  choices:[
+   {c:'ch-red',l:'Ring her at home',s:'She answers · that IS the problem',e:{mo:-8,ad:2},t:'She answers. She always answers. That is the problem.',quote:1},
+   {c:'ch-gold',l:'Build the skills library',s:'£4,000 · knowledge gets a URL',e:{bu:-4000,ad:5},f:'skills',t:'Knowledge finally lives somewhere with a URL.'},
+   {c:'ch-blue',l:'Hire a contractor to cover',s:'£12,000 · needs a handover doc',e:{bu:-12000,ad:1},t:'He asks for the handover doc. There is no handover doc.',quote:1}]},
+ {q:3,id:'linkedin',title:'The LinkedIn Post',dept:'Boardroom',time:'posted 2h ago',icon:1,port:0,photo:'theatre',
+  stake:'Stakeholder: The CEO',tag:'3,000 LIKES',
+  story:'The CEO has posted "Proud that {company} is now an AI-first company." Adoption is {adoption}%. The comments are glowing. Your inbox is not.',
+  comps:['3,000 likes, including two competitors','Staff share it in the kitchen group with crying-laughing emoji','A journalist wants a case study'],
+  choices:[
+   {c:'ch-red',l:'Ride the wave, book the journalist',s:'PR now · reality later',e:{bo:2,mo:-5},f:'theatre',t:'The case study is about a pilot that ended in March.',quote:1},
+   {c:'ch-gold',l:'Publish the real numbers internally',s:'Trust play',e:{mo:8,bo:-1,ad:4},t:'People respect it. The CEO does not love it.',quote:1},
+   {c:'ch-blue',l:'Declare an AI Week',s:'£10,000 · lanyards',e:{bu:-10000,ad:3,bo:1,mo:-2},t:'Lanyards are printed.',quote:1}]},
+ // ---- Q4 ----
+ {q:4,id:'day21',title:'Day 21',dept:'Everywhere',time:'3 weeks after training',icon:2,port:2,photo:'tombstone',
+  stake:'Stakeholder: Everyone',tag:'THE FORGETTING CURVE',
+  story:'Three weeks after the big training day, usage is sliding back. Day 1: buzzing. Day 21: old habits. The forgetting curve is undefeated.',
+  comps:['The prompt doc has 4 views','"We\'ve been busy" × 14','Someone asks if the tool still exists'],
+  choices:[
+   {c:'ch-gold',l:'Build the follow-up system',s:'£3,000 · office hours + show-and-tell',e:{bu:-3000,ad:6},f:'followup',t:'Adoption stops leaking. Compounding starts.'},
+   {c:'ch-blue',l:'Run another big training day',s:'£6,500 · see you on Day 21',e:{bu:-6500,ad:8},t:'Day 1 buzz, again. See you on Day 21.',quote:1},
+   {c:'ch-red',l:'Accept it. Move on.',s:'The graveyard grows',e:{ad:-8},t:'The graveyard gains a small new stone.',quote:1}]},
+ {q:4,id:'shadow',title:'Shadow Economy',dept:'Kitchen',time:'40 members',icon:0,port:5,photo:'queue',
+  stake:'Stakeholder: The Underground',tag:'ACTUALLY PRODUCTIVE',
+  story:'There is a WhatsApp group called "Actually Getting Things Done". 40 members. They share prompts, workarounds, and a login for a tool you banned in Q1.',
+  comps:['The group\'s output is your best work','IT found out via a screenshot','They onboarded two new joiners before HR did'],
+  choices:[
+   {c:'ch-red',l:'Shut it down',s:'It renames itself',e:{sh:10,mo:-8,ad:-5},t:'They rename it and add a padlock emoji.',quote:1},
+   {c:'ch-gold',l:'Legalise it: approve + champion them',s:'The underground becomes the system',e:{sh:-15,ad:8,ch:2,mo:6,bo:-1},t:'The underground becomes the system.',quote:1},
+   {c:'ch-blue',l:'Join it quietly',s:'Intelligence',e:{sh:-5,ad:3},t:'You learn more in a week than from any consultant.',quote:1}]},
+ {q:4,id:'renewal',title:'The Renewal',dept:'Finance',time:'year end',icon:11,port:6,photo:'pallets',emergency:1,
+  stake:'Stakeholder: The CFO + Legal',tag:'FINAL BOSS',
+  story:'Year end. The CFO wants every AI line item justified or cancelled. This is the meeting where transformations quietly die.',
+  comps:['The consultant\'s £60k sits under "Innovation"','The £6,500 training day is flagged as "catering?"','Finance\'s own team is secretly in the WhatsApp group'],
+  choices:[
+   {c:'ch-gold',l:'Show the ROI memo',s:'Needs systems you built earlier',e:{},sp:'roi',t:''},
+   {c:'ch-blue',l:'Sacrifice tools, keep the training',s:'Licences die · capability lives',e:{bu:20000,ad:-2,mo:2},t:'Licences die. Capability lives.',quote:1},
+   {c:'ch-red',l:'Double down: ask for more',s:'Bold',e:{},sp:'double',t:''}]}
+];
+
+const SHOP = [
+ {id:'tool',n:'Another AI Tool™',lv:'Level 2',fx:'It has a dashboard. Adoption +1. Morale −5. Board ★+1.',pr:18000,e:{ad:1,mo:-5,bo:1,tools:1},repeat:1},
+ {id:'training',n:'Hands-on Training Day',lv:'People > software',fx:'Adoption +12. Decays unless you build the follow-up.',pr:6500,e:{ad:12},f:'training'},
+ {id:'context',n:'Context Files',lv:'Free · costs honesty',fx:'Outputs stop sounding like a robot. Unlocks ROI defences.',pr:0,e:{ad:3},f:'context'},
+ {id:'skills',n:'Skills Library',lv:'The quiet best buy',fx:'Adoption compounds +4 every quarter.',pr:4000,e:{ad:2},f:'skills'},
+ {id:'champions',n:'Champions Programme',lv:'Kill the bottleneck',fx:'+2 Champions. Halves quarterly decay.',pr:8000,e:{ch:2,ad:2},f:'champProg'},
+ {id:'deck97',n:'Consultant Deck',lv:'97 slides',fx:'Board ★+2. Adoption +0.',pr:60000,e:{bo:2},f:'deck97'}
+];
+
+// ---------- engine ----------
+const G = {
+ start(){
+  const co = document.getElementById('companyInput').value.trim() || 'Acme Ltd';
+  S = { co, q:1, ci:0, adoption:8, morale:60, budget:250000, board:3, shadow:30, champions:3, tools:1,
+        flags:{}, log:[], ach:new Set(), adStartQ:8, week:1 };
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-game').classList.remove('hidden');
+  document.body.classList.add('in-game');
+  document.getElementById('hud-company').textContent = co.toUpperCase();
+  this.renderShop(); this.renderHeat(); this.hud(); this.briefing();
+ },
+ briefing(){
+  cameraWide();
+  document.getElementById('modal-title').textContent = 'Day One · '+S.co;
+  document.getElementById('modal-chip').textContent = 'CONFIDENTIAL';
+  document.getElementById('modal-body').innerHTML =
+    '<div class="brief-h">The Situation</div>'
+   +'<p class="brief-p">'+S.co+' owns every AI tool and uses none of them. Adoption is at <b class="gold">8%</b>. The CEO has already announced you internally as "the transformation". Nobody has told the team.</p>'
+   +'<div class="brief-h">Your Job</div>'
+   +'<p class="brief-p">Get adoption up. Four quarters. Don\'t get fired.</p>'
+   +'<div class="brief-h">How It Works</div>'
+   +'<div class="brief-row"><img src="'+ART.icons[4]+'"><p><b>Three fires land every quarter.</b> Pick a response on the right. Every choice trades one thing for another.</p></div>'
+   +'<div class="brief-row"><img src="'+ART.icons[0]+'"><p><b>The Tool Stack is open all year.</b> Some purchases compound quietly. Some just impress the board.</p></div>'
+   +'<div class="brief-row"><img src="'+ART.icons[1]+'"><p><b>Every quarter ends with a board review.</b> Lose their confidence and you\'re out.</p></div>'
+   +'<div class="brief-row"><img src="'+ART.icons[5]+'"><p><b>Watch Shadow AI Risk.</b> Ban things, it grows. Skip training, it grows. Past 75 it goes off on its own.</p></div>'
+   +'<div class="brief-goal">Win condition: <b class="gold">50%+ adoption</b> with the wheels still on. There\'s an ending for everything else. Most of them have tombstones.</div>';
+  document.getElementById('modal-btn').textContent = 'Start Q1';
+  this._next = ()=>{ document.getElementById('modalwrap').classList.add('hidden'); this.showCard(); };
+  document.getElementById('modalwrap').classList.remove('hidden');
+ },
+ cards(){ return CARDS.filter(c=>c.q===S.q); },
+ card(){ return this.cards()[S.ci]; },
+ sub(t){ return t.replaceAll('{company}',S.co).replaceAll('{adoption}',S.adoption+'').replaceAll('{rival}','a competitor'); },
+ showCard(){
+  const c = this.card();
+  camera(c.id);
+  S.week = 1 + S.ci*4;
+  document.getElementById('hud-clock').textContent = 'Q'+S.q+' · Week '+S.week;
+  document.getElementById('ov-q').textContent = 'Q'+S.q;
+  // callout
+  document.getElementById('co-title').textContent = c.title;
+  document.getElementById('co-sub').textContent = c.dept+' · '+c.time;
+  document.getElementById('co-ico').src = ART.icons[c.icon];
+  // fires list
+  const fl = document.getElementById('fires-list');
+  fl.innerHTML = '';
+  this.cards().forEach((k,i)=>{
+   const d = document.createElement('div');
+   d.className = 'fire'+(i===S.ci?' cur':'')+(i<S.ci?' done':'');
+   d.innerHTML = '<img src="'+ART.icons[k.icon]+'"><div class="ftxt"><div class="ft">'+k.title+'</div><div class="fs">'+k.dept+' · '+k.time+'</div>'+(k.emergency?'<div style="font-size:8px;font-weight:900;letter-spacing:.08em;color:#ff8d77;">EMERGENCY</div>':'')+'</div><div class="fr">'+(i<S.ci?'<div class="frv green">DONE</div>':(i===S.ci?'<div class="frv gold">LIVE</div>':'<div class="frv" style="color:#7e94b8">QUEUED</div>'))+'</div>';
+   fl.appendChild(d);
+  });
+  document.getElementById('fires-count').textContent = (this.cards().length - S.ci);
+  // incident panel
+  const el = document.getElementById('incident');
+  el.innerHTML = '<div class="panel-head"><span class="panel-title">'+(c.emergency?'🔥 Emergency':'Incident')+' · '+c.dept.split(' ')[0]+'</span><span class="chip"># '+(4400+CARDS.indexOf(c)*13)+'</span></div>'
+   +'<div class="inc-sub"><span class="inc-cust">'+c.stake+'</span><span class="diff">⚠ '+c.tag+'</span></div>'
+   +'<div class="photo" style="background-image:url('+ART.photos[c.photo]+')"><img class="port" src="'+ART.ports[c.port]+'"></div>'
+   +'<div class="sec"><h4>The Situation</h4><p class="story">'+this.sub(c.story)+'</p></div>'
+   +'<div class="sec"><h4>Complaints</h4>'+c.comps.map(x=>'<div class="comp"><div class="ci">!</div><p>'+x+'</p></div>').join('')+'</div>'
+   +'<div class="choices"><div class="choices-head"><b>What do you do?</b></div>'+c.choices.map((ch,i)=>'<div class="choice '+ch.c+'" onclick="G.choose('+i+')"><b>'+ch.l+'</b><span>'+ch.s+'</span></div>').join('')+'</div>';
+ },
+ choose(i){
+  const c = this.card(), ch = c.choices[i];
+  let toast = ch.t;
+  if(ch.sp){ toast = this.special(ch.sp); } else { this.apply(ch.e); }
+  if(ch.f) S.flags[ch.f] = true;
+  if(ch.quote && toast) S.log.push(toast);
+  if(c.id==='tokens' && i===0) S.ach.add('Cancelled for Succeeding');
+  if(c.id==='tokens' && i===2) S.flags.unlimited = true;
+  this.toast(toast);
+  this.hud();
+  S.ci++;
+  if(S.ci >= this.cards().length){ setTimeout(()=>this.endQuarter(), 1400); }
+  else { setTimeout(()=>this.showCard(), 1100); }
+ },
+ special(k){
+  switch(k){
+   case 'demo':
+    if(S.adoption>=12){ this.apply({bo:2,ad:4}); return 'The demo lands. He cancels the deck and asks for logins.'; }
+    this.apply({bo:-1,ad:1}); return 'The demo stutters. Nobody is using it yet, and it shows.';
+   case 'cancelTokens':{
+    const loss = Math.round(S.adoption*0.4); this.apply({ad:-loss,bu:8000,sh:10,bo:1});
+    return 'The one thing that was working is gone. Adoption −'+loss+'.'; }
+   case 'defend':
+    if(S.flags.context||S.flags.skills){ this.apply({bo:2,mo:2}); return 'The memo lands. Finance recategorises AI as production.'; }
+    this.apply({bo:-2}); return 'Without numbers, it reads as a hobby defence. The CFO wins.';
+   case 'counter':
+    if(S.flags.context||S.flags.skills){ this.apply({bu:-4000,ad:6,mo:4,bo:1}); return 'You ship it in five days. The consultant invoices for knowledge transfer.'; }
+    this.apply({bu:-4000,ad:3,bo:-1}); return 'You ship something. It sounds like a robot. The consultant smiles.';
+   case 'vote':
+    if(Math.random()<0.5){ this.apply({bu:-60000,bo:2,ad:1}); return 'The board signs it. Slide 40 said Synergy.'; }
+    this.apply({bo:-1}); return 'The board rejects it, then asks why you have no alternative plan.';
+   case 'roi':
+    if(S.flags.skills||S.flags.context||S.flags.followup){ this.apply({bo:2,ad:4,bu:10000}); return 'Numbers beat adjectives. The budget survives, and grows.'; }
+    this.apply({bo:-2}); return 'You describe momentum. The CFO describes cancellation.';
+   case 'double':
+    if(S.adoption>=45){ this.apply({bu:40000,bo:1}); return 'Bold, and earned. The CFO funds year two.'; }
+    this.apply({bo:-2,mo:-3}); return 'Bold. The CFO opens a spreadsheet titled "CAIO_exit_options".';
+  }
+  return '';
+ },
+ apply(e){
+  if(!e) return;
+  if(e.ad) S.adoption = clamp(S.adoption+e.ad,0,100);
+  if(e.mo) S.morale  = clamp(S.morale+e.mo,0,100);
+  if(e.bu) S.budget += e.bu;
+  if(e.bo) S.board  = clamp(S.board+e.bo,0,5);
+  if(e.sh) S.shadow = clamp(S.shadow+e.sh,0,100);
+  if(e.ch) S.champions = clamp(S.champions+e.ch,0,12);
+  if(e.tools) S.tools += e.tools;
+ },
+ buy(id){
+  const it = SHOP.find(x=>x.id===id);
+  if(!it) return;
+  if(!it.repeat && S.flags[it.f||it.id]) return;
+  if(S.budget < it.pr){ this.toast('The CFO declines the request with a single emoji.'); return; }
+  S.budget -= it.pr; this.apply(it.e);
+  if(it.f) S.flags[it.f] = true;
+  this.toast(it.n+' acquired. '+(it.id==='deck97'?'It is a beautiful deck.':''));
+  this.renderShop(); this.hud();
+ },
+ renderShop(){
+  const row = document.getElementById('shoprow'); row.innerHTML='';
+  SHOP.forEach(it=>{
+   const owned = !it.repeat && S.flags[it.f||it.id];
+   const poor = S.budget < it.pr;
+   const d = document.createElement('div');
+   d.className = 'item'+(owned?' owned':(poor?' poor':''));
+   d.onclick = ()=>{ if(!owned&&!poor) G.buy(it.id); };
+   d.innerHTML = '<h5>'+it.n+'</h5><div class="lv">'+it.lv+'</div><div class="fx">'+it.fx+'</div><div class="pr">'+(it.pr===0?'£0':fmtGBP(it.pr))+'</div>';
+   row.appendChild(d);
+  });
+ },
+ renderHeat(){
+  const g = document.getElementById('heatgrid'); g.innerHTML='';
+  const depts=['OPS','FIN','LEG','MKT','IT','HR','SALES','DATA','EXEC','CS'];
+  depts.forEach((n,i)=>{
+   const d=document.createElement('div'); d.className='cell'; d.dataset.o=(i*17)%23; d.textContent=n; g.appendChild(d);
+  });
+  this.tintHeat();
+ },
+ tintHeat(){
+  document.querySelectorAll('.cell').forEach(d=>{
+   const local = clamp(S.adoption + (parseInt(d.dataset.o)-11), 0, 100);
+   d.style.background = local>55 ? '#2f7d4a' : local>30 ? '#a8842c' : local>15 ? '#8a5a28' : '#a33d2e';
+   if(d.textContent==='EXEC'){ d.style.background='#26364f'; d.style.color='#5d7396'; }
+  });
+ },
+ hud(){
+  document.getElementById('hud-budget').textContent = fmtGBP(S.budget);
+  document.getElementById('hud-burn').textContent = S.flags.unlimited ? '▼ tokens £30k/qtr' : '';
+  document.getElementById('hud-board').innerHTML = '★★★★★'.split('').map((s,i)=>i<S.board?'★':'<span class="off">★</span>').join('');
+  document.getElementById('hud-champ').textContent = S.champions+' / 12';
+  document.getElementById('hud-adoption').textContent = S.adoption+'%';
+  const d = S.adoption - S.adStartQ;
+  document.getElementById('hud-adsub').textContent = (d>=0?'▲ +':'▼ ')+d+'% this quarter';
+  document.getElementById('hud-adsub').className = 'sub '+(d>=0?'green':'red');
+  document.getElementById('ov-ad').textContent = S.adoption+'%';
+  document.getElementById('bar-ad').style.width = S.adoption+'%';
+  document.getElementById('ov-mo').textContent = S.morale+'%';
+  document.getElementById('bar-mo').style.width = S.morale+'%';
+  document.getElementById('bar-sh').style.width = S.shadow+'%';
+  document.getElementById('ov-sh').textContent = S.shadow>=70?'HIGH':S.shadow>=40?'MEDIUM':'LOW';
+  document.getElementById('ov-sh').className = 'cv '+(S.shadow>=70?'red':S.shadow>=40?'gold':'green');
+  const burn = 20000 + (S.flags.unlimited?30000:0);
+  document.getElementById('ov-run').textContent = S.budget>0 ? Math.max(0,Math.floor(S.budget/burn))+' quarters' : 'NONE';
+  document.getElementById('ov-legal').textContent = S.shadow>=70?'FURIOUS':S.shadow>=40?'NERVOUS':'WATCHFUL';
+  document.getElementById('ov-legal').className = 'cv '+(S.shadow>=70?'red':'');
+  this.tintHeat(); this.renderShop();
+ },
+ toast(t){
+  if(!t) return;
+  const el = document.getElementById('toast');
+  el.textContent = t; el.classList.add('show');
+  clearTimeout(this._tt); this._tt = setTimeout(()=>el.classList.remove('show'), 2600);
+ },
+ endQuarter(){
+  cameraWide();
+  const lines = [];
+  const growth = S.adoption - S.adStartQ;
+  // ops burn
+  S.budget -= 20000; lines.push(['Operating costs','−£20,000']);
+  if(S.flags.unlimited){ S.budget -= 30000; S.adoption = clamp(S.adoption+4,0,100); lines.push(['Unlimited tokens','−£30,000 · Adoption +4']); }
+  if(S.flags.skills){ S.adoption = clamp(S.adoption+4,0,100); lines.push(['Skills library compounds','Adoption +4']); }
+  // decay
+  let rate = 0.20;
+  if(S.flags.champProg || S.champions>=6) rate -= 0.08;
+  if(S.flags.followup) rate = 0.04;
+  const decay = Math.round(S.adoption*rate);
+  if(decay>0){ S.adoption -= decay; lines.push(['The forgetting curve','Adoption −'+decay]); }
+  if(S.flags.training && !S.flags.followup && !S.ach.has('Day 21')){ S.ach.add('Day 21'); }
+  // shadow incident
+  if(S.shadow>=75){ S.adoption=clamp(S.adoption-6,0,100); S.board=clamp(S.board-1,0,5); lines.push(['Shadow AI incident hits the press','Adoption −6 · Board −1']); }
+  // board judgement
+  if(growth>=10){ S.board=clamp(S.board+1,0,5); lines.push(['Board impressed by growth','Board ★ +1']); }
+  else if(growth<=0){ S.board=clamp(S.board-1,0,5); lines.push(['Board unimpressed','Board ★ −1']); }
+  if(S.budget<0){ S.board=clamp(S.board-1,0,5); lines.push(['You are over budget','Board ★ −1']); }
+  this.hud();
+  // fired?
+  const fired = (S.board<=0) || (S.q>=2 && S.board<=1 && growth<=0);
+  const body = '<div style="margin-bottom:10px;">The board convenes. Sparkling water. One biscuit each.</div>'
+   + lines.map(l=>'<div class="rl"><span>'+l[0]+'</span><span>'+l[1]+'</span></div>').join('')
+   + '<div style="margin-top:12px;font-weight:800;color:'+(fired?'#ef6a54':'#eec267')+';">'
+   + (fired ? 'The chairman clears his throat. "We\'d like to talk about your future. Briefly."'
+            : (S.q<4 ? 'Verdict: survive another quarter.' : 'Verdict: the year is over. Time to count what is real.')) + '</div>';
+  document.getElementById('modal-title').textContent = 'Q'+S.q+' Board Review';
+  document.getElementById('modal-chip').textContent = S.co;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-btn').textContent = fired ? 'Hand over your badge' : (S.q<4 ? 'Next quarter' : 'See the verdict');
+  this._next = fired ? ()=>this.finish('fired') : (S.q<4 ? ()=>{S.q++; S.ci=0; S.adStartQ=S.adoption; document.getElementById('modalwrap').classList.add('hidden'); this.hud(); this.showCard();} : ()=>this.finish(null));
+  document.getElementById('modalwrap').classList.remove('hidden');
+ },
+ modalNext(){ if(this._next) this._next(); },
+ finish(forced){
+  document.getElementById('modalwrap').classList.add('hidden');
+  // achievements
+  if(S.tools>=3 && S.adoption<25) S.ach.add('Rolls-Royce, No Licence');
+  if(S.flags.unlimited && S.budget<40000) S.ach.add('Token Maxed');
+  if(S.flags.theatre && S.adoption<30) S.ach.add('LinkedIn-First Company');
+  let key, title, sub;
+  if(forced==='fired'){ key='fired'; title='FIRED IN Q'+S.q;
+   sub='Board confidence collapsed. The Consultant got your job, and £180,000. His first act: commissioning a deck about your mistakes.'; }
+  else if(S.adoption>=50 && S.shadow<60){ key='shipping'; title='ACTUALLY SHIPPING'; S.ach.add('Actually Shipping');
+   sub='You trained people on their real work, wrote down what good looks like, and stopped buying tools. '+S.co+' actually uses AI now. Nobody can quite believe it.'; }
+  else if(S.board>=4 && S.adoption<30){ key='theatre'; title='TRANSFORMATION THEATRE'; S.ach.add('Transformation Theatre');
+   sub='Five-star board confidence. '+S.adoption+'% adoption. You have been promoted. The trophy is being engraved. Nothing works, and nobody minds.'; }
+  else if(S.adoption<25){ key='graveyard'; title='PILOT GRAVEYARD';
+   sub='You survived, technically. The lawn has three new tombstones and the company still runs on copy-paste. The intern quit to start an AI consultancy. He quoted you £180,000.'; }
+  else { key = S.board>=3 ? 'theatre' : 'graveyard';
+   title = S.board>=3 ? 'SURVIVED, JUST' : 'PILOT PURGATORY';
+   sub='Some things shipped. Some died. The WhatsApp group still runs the company. Next year the whole dance begins again, with a smaller budget.'; }
+  document.getElementById('screen-game').classList.add('hidden');
+  document.getElementById('screen-end').classList.remove('hidden');
+  document.body.classList.remove('in-game');
+  this._endKey = key; this._endTitle = title;
+  document.getElementById('end-bg').style.backgroundImage = 'url('+ART.endings[key]+')';
+  document.getElementById('end-company').textContent = S.co.toUpperCase()+' · YEAR ONE REPORT';
+  document.getElementById('end-title').textContent = title;
+  const quote = S.log.length ? S.log[Math.floor(Math.random()*S.log.length)] : 'It has a dashboard.';
+  document.getElementById('end-sub').innerHTML = sub+'<br><br><i style="color:#9db2d2">Moment of the year: "'+quote+'"</i>';
+  document.getElementById('es-ad').textContent = S.adoption+'%';
+  document.getElementById('es-mo').textContent = S.morale+'%';
+  document.getElementById('es-bu').textContent = fmtGBP(Math.max(0,S.budget));
+  document.getElementById('end-ach').innerHTML = [...S.ach].map(a=>'<span>🏆 '+a+'</span>').join('') || '<span>🏆 Participant</span>';
+  this._share = 'I just survived four quarters as Chief AI Officer of '+S.co+'.\n\nFinal adoption: '+S.adoption+'%. Verdict: '+title.charAt(0)+title.slice(1).toLowerCase()+'.\n\nHighlight of the year: my CFO tried to cancel the AI budget the same week people finally started using it.\n\nEvery scenario in the game happened to a real company. Play it, if you dare: [link]\n\nBuilt by Practical AI. We fix the real version.';
+ },
+ copyShare(btn){
+  const ta = document.createElement('textarea');
+  ta.value = this._share; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); btn.textContent='Copied ✓'; setTimeout(()=>btn.textContent='Copy the post',1800);}catch(e){}
+  document.body.removeChild(ta);
+  if(navigator.clipboard) navigator.clipboard.writeText(this._share).catch(()=>{});
+ },
+ downloadCard(btn){
+  const cv = document.getElementById('cardCanvas'), x = cv.getContext('2d');
+  const W=1200,H=1200;
+  const roundRect=(c,a,b,w,h,r)=>{c.beginPath();c.moveTo(a+r,b);c.arcTo(a+w,b,a+w,b+h,r);c.arcTo(a+w,b+h,a,b+h,r);c.arcTo(a,b+h,a,b,r);c.arcTo(a,b,a+w,b,r);c.closePath();};
+  const draw=(bg,logo,wm)=>{
+   // dark base
+   x.fillStyle='#0a1420'; x.fillRect(0,0,W,H);
+   if(bg){ // ending art as a banded hero at top
+    const bw=W, bh=520, ar=bg.width/bg.height, tr=bw/bh;
+    let sw,sh,sx,sy; if(ar>tr){sh=bg.height;sw=sh*tr;sx=(bg.width-sw)/2;sy=0;}else{sw=bg.width;sh=sw/tr;sx=0;sy=(bg.height-sh)/2;}
+    x.drawImage(bg,sx,sy,sw,sh,0,0,bw,bh);
+    const grd=x.createLinearGradient(0,260,0,520); grd.addColorStop(0,'rgba(10,20,32,0)'); grd.addColorStop(1,'rgba(10,20,32,1)'); x.fillStyle=grd; x.fillRect(0,260,W,260);
+   }
+   // Chief AI Officer wordmark, top-left over the banner
+   if(wm){ const ww=340, wh=wm.height*ww/wm.width; x.save(); x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=18; x.drawImage(wm,64,40,ww,wh); x.restore(); }
+   // coral rule
+   x.fillStyle='#e85d4a'; x.fillRect(70,560,90,7);
+   // company + report
+   x.fillStyle='#7e94b8'; x.font='700 26px "DM Sans",sans-serif'; x.textBaseline='alphabetic';
+   x.fillText((S.co.toUpperCase())+'  ·  YEAR ONE REPORT', 70, 630);
+   // verdict title (wrap)
+   x.fillStyle='#eec267'; x.font='900 78px "DM Sans",sans-serif';
+   const words=this._endTitle.split(' '); let line='',yy=712;
+   for(const w of words){ const t=line?line+' '+w:w; if(x.measureText(t).width>W-140&&line){x.fillText(line,70,yy);yy+=82;line=w;}else line=t; }
+   x.fillText(line,70,yy); yy+=44;
+   // stat tiles
+   const tiles=[['FINAL ADOPTION',S.adoption+'%','#eec267'],['MORALE',S.morale+'%','#eef4fb'],['BUDGET LEFT',fmtGBP(Math.max(0,S.budget)),'#eef4fb']];
+   const tw=340,th=150,gap=25,tx0=70,ty=yy+20;
+   tiles.forEach((t,i)=>{const tx=tx0+i*(tw+gap); x.fillStyle='#0d1a2c'; roundRect(x,tx,ty,tw,th,14); x.fill(); x.strokeStyle='#2a3f61'; x.lineWidth=2; x.stroke();
+    x.fillStyle=t[2]; x.font='900 58px "DM Sans",sans-serif'; x.textAlign='center'; x.fillText(t[1],tx+tw/2,ty+78);
+    x.fillStyle='#7e94b8'; x.font='800 20px "DM Sans",sans-serif'; x.fillText(t[0],tx+tw/2,ty+118); x.textAlign='left';});
+   // tagline
+   x.fillStyle='#dbe6f5'; x.font='500 30px "DM Sans",sans-serif';
+   x.fillText('Every scenario in this game happened to a real company.', 70, ty+th+80);
+   // footer brand bar
+   x.fillStyle='#0d1728'; x.fillRect(0,H-150,W,150); x.fillStyle='#e85d4a'; x.fillRect(0,H-150,W,4);
+   if(logo){ const lw=300, lh=logo.height*lw/logo.width; x.drawImage(logo,70,H-100-lh/2+8,lw,lh); }
+   x.fillStyle='#9db2d2'; x.font='800 30px "DM Sans",sans-serif'; x.textAlign='right';
+   x.fillText('practical-ai-for-business.co.uk', W-70, H-62); x.textAlign='left';
+   const url=cv.toDataURL('image/png'); const a=document.createElement('a');
+   a.href=url; a.download='chief-ai-officer-'+S.co.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png'; a.click();
+   btn.textContent='Downloaded ✓'; setTimeout(()=>btn.textContent='Download your card',1800);
+  };
+  const bg=new Image(), lg=new Image(), wm=new Image(); let n=0; const go=()=>{ if(++n===3) draw(bg,lg,wm); };
+  bg.onload=go; lg.onload=go; wm.onload=go; bg.onerror=go; lg.onerror=go; wm.onerror=go;
+  bg.src=ART.endings[this._endKey]; lg.src=ART.logo; wm.src=ART.wordmark;
+ }
+};
+
+// ?company= prefill
+const uc = new URLSearchParams(location.search).get('company');
+if(uc) document.getElementById('companyInput').value = uc;
+document.getElementById('companyInput').addEventListener('keydown', e=>{ if(e.key==='Enter') G.start(); });
+
+// debug hooks for screenshots
+window.__G = G; window.__S = ()=>S;
+</script>
+</body>
+</html>
